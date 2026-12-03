@@ -75,15 +75,24 @@ export default function markdownItCheckbox(md: MarkdownIt): void {
 
         // convert the enclosing list tokens, which may not be adjacent when
         // the checkbox item is preceded by plain items or contains nested lists.
+        // The enclosing list may already have been converted by an earlier
+        // checkbox item in the same list, so stop at those tokens too rather
+        // than running on to convert a neighbouring list.
         const listLevel = tokens[i - 2].level - 1;
         for (let k = i - 3; k >= 0; k--) {
-          if (tokens[k].level === listLevel && isListOpen(tokens[k])) {
+          if (
+            tokens[k].level === listLevel &&
+            (isListOpen(tokens[k]) || tokens[k].type === "checkbox_list_open")
+          ) {
             tokens[k].type = "checkbox_list_open";
             break;
           }
         }
         for (let k = i + 1; k < tokens.length; k++) {
-          if (tokens[k].level === listLevel && isListClose(tokens[k])) {
+          if (
+            tokens[k].level === listLevel &&
+            (isListClose(tokens[k]) || tokens[k].type === "checkbox_list_close")
+          ) {
             tokens[k].type = "checkbox_list_close";
             break;
           }
